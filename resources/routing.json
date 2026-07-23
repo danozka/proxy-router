@@ -1,14 +1,14 @@
 [
   {
-    "requestHostnamePattern": "*.my-company-domain.com",
+    "hostnamePattern": "*.my-company-domain.com",
     "proxyId": "company-proxy"
   },
   {
-    "requestHostnamePattern": "*.external-domain.com",
+    "hostnamePattern": "*.external-domain.com",
     "proxyId": "external-proxy"
   },
   {
-    "requestHostnamePattern": "pxy-internet.my-company-domain.com",
+    "hostnamePattern": "pxy-internet.my-company-domain.com",
     "proxyId": "internet-proxy"
   }
 ]

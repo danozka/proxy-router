@@ -1,4 +1,4 @@
-# <img width="24px" src="./images/logo.png"></img> proxy-router
+# <img width="24px" src="./resources/logo.png"></img> proxy-router
 ## The developer-friendly proxy solution for complex environments
 * [Why proxy-router?](#why-proxy-router)
 * [How it works?](#how-it-works)
@@ -30,7 +30,7 @@ management**, **eliminate hardcoded secrets**, and **keep your workflows running
 3. **Inject** the correct proxy credentials (no manual auth setup!) 
 4. **Route** the request to the right proxy – automatically
 
-<img width="100%" src="./images/workflow.png"></img>
+<img width="100%" src="./resources/workflow.png"></img>
 
 ## Key features
 - **Wildcard host matching** – Route `*.internal.com` and `api.external.com` differently
@@ -86,15 +86,15 @@ Define your credentials, proxies, and routing rules in simple JSON files:
   ```json
   [
     {
-      "requestHostnamePattern": "*.my-company-domain.com",
+      "hostnamePattern": "*.my-company-domain.com",
       "proxyId": "company-proxy"
     },
     {
-      "requestHostnamePattern": "*.external-domain.com",
+      "hostnamePattern": "*.external-domain.com",
       "proxyId": "external-proxy"
     },
     {
-      "requestHostnamePattern": "pxy-internet.my-company-domain.com",
+      "hostnamePattern": "pxy-internet.my-company-domain.com",
       "proxyId": "internet-proxy"
     }
   ]

@@ -5,13 +5,13 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from pydantic import TypeAdapter
 
-from proxy_server.domain.proxy import Proxy
-from proxy_server.domain.request import Request
-from proxy_server.domain.request_method import RequestMethod
-from proxy_server.request_adapter import RequestAdapter
-from proxy_server.services.i_proxy_router import IProxyRouter
-from proxy_server.services.i_request_authentication_adder import IRequestAuthenticationAdder
-from proxy_server.proxy_server import ProxyServer
+from proxy_router.domain.proxy import Proxy
+from proxy_router.domain.http_request import HttpRequest
+from proxy_router.domain.http_request_method import HttpRequestMethod
+from proxy_router.request_adapter import RequestAdapter
+from proxy_router.interfaces.proxy_resolver import ProxyResolver
+from proxy_router.interfaces.request_authenticator import RequestAuthenticator
+from proxy_router.server import ProxyServer
 
 
 HOST: str = '0.0.0.0'
@@ -39,7 +39,7 @@ def proxy_mock() -> AsyncMock:
 
 @pytest.fixture(scope='function')
 def proxy_router_mock() -> AsyncMock:
-    proxy_router: AsyncMock = AsyncMock(spec=IProxyRouter)
+    proxy_router: AsyncMock = AsyncMock(spec=ProxyResolver)
     proxy_router.route_request_to_proxy.return_value = 'test-proxy'
     return proxy_router
 
@@ -51,7 +51,7 @@ def request_adapter_mock() -> Mock:
 
 @pytest.fixture(scope='function')
 def request_authentication_adder_mock() -> AsyncMock:
-    return AsyncMock(spec=IRequestAuthenticationAdder)
+    return AsyncMock(spec=RequestAuthenticator)
 
 
 @pytest.fixture(scope='function')
@@ -108,8 +108,8 @@ async def test_handle_request_http(
         b'\r\n'
         b'{"key": "value"}'
     )
-    request: Request = Request(
-        method=RequestMethod.post,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.post,
         target='/submit',
         http_version='HTTP/1.1',
         headers={
@@ -178,8 +178,8 @@ async def test_handle_request_https(
         b'Host: web.test-domain.com:443\r\n'
         b'\r\n'
     )
-    request_connect: Request = Request(
-        method=RequestMethod.connect,
+    request_connect: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.connect,
         target='web.test-domain.com:443',
         http_version='HTTP/1.1',
         headers={
@@ -287,8 +287,8 @@ async def test_handle_request_proxy_not_found(
         b'Accept: */*\r\n'
         b'\r\n'
     )
-    request: Request = Request(
-        method=RequestMethod.get,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.get,
         target='/',
         http_version='HTTP/1.1',
         headers={

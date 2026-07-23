@@ -5,8 +5,8 @@ import pytest
 
 from authentication.credentials_not_found_exception import CredentialsNotFoundException
 from authentication.request_basic_authentication_adder import RequestBasicAuthenticationAdder
-from proxy_server.domain.request import Request
-from proxy_server.domain.request_method import RequestMethod
+from proxy_router.domain.http_request import HttpRequest
+from proxy_router.domain.http_request_method import HttpRequestMethod
 
 
 USERNAME: str = 'test-user'
@@ -31,8 +31,8 @@ def request_basic_authentication_adder(auth_config_file_path_mock: Path) -> Requ
 async def test_add_authentication_to_request(
     request_basic_authentication_adder: RequestBasicAuthenticationAdder
 ) -> None:
-    request: Request = Request(
-        method=RequestMethod.get,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.get,
         target='/',
         http_version='HTTP/1.1',
         hostname="test-domain.com"
@@ -50,8 +50,8 @@ async def test_add_authentication_to_request(
 async def test_add_authentication_to_request_credentials_not_found(
     request_basic_authentication_adder: RequestBasicAuthenticationAdder
 ) -> None:
-    request: Request = Request(
-        method=RequestMethod.get,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.get,
         target='/',
         http_version='HTTP/1.1',
         hostname="test.test-domain.com"

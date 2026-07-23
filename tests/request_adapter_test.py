@@ -1,8 +1,8 @@
 import pytest
 
-from proxy_server.domain.request import Request
-from proxy_server.domain.request_method import RequestMethod
-from proxy_server.request_adapter import RequestAdapter
+from proxy_router.domain.http_request import HttpRequest
+from proxy_router.domain.http_request_method import HttpRequestMethod
+from proxy_router.request_adapter import RequestAdapter
 
 
 @pytest.fixture(scope='function')
@@ -21,9 +21,9 @@ def test_adapt_request_from_bytes_with_valid_request_no_body(request_adapter: Re
         b'User-Agent: test-agent\r\n'
         b'\r\n'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request is not None
-    assert request.method == RequestMethod.get
+    assert request.method == HttpRequestMethod.get
     assert request.target == '/index.html'
     assert request.http_version == 'HTTP/1.1'
     assert request.headers == {
@@ -43,9 +43,9 @@ def test_adapt_request_from_bytes_with_valid_request_with_body(request_adapter: 
         b'\r\n'
         b'{"key": "value"}'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request is not None
-    assert request.method == RequestMethod.post
+    assert request.method == HttpRequestMethod.post
     assert request.target == '/submit'
     assert request.http_version == 'HTTP/1.1'
     assert request.headers == {
@@ -66,7 +66,7 @@ def test_adapt_request_from_bytes_with_multiline_body(request_adapter: RequestAd
         b'line2\n'
         b'line3'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request is not None
     assert request.body == 'line1\nline2\nline3'
 
@@ -77,7 +77,7 @@ def test_adapt_request_from_bytes_with_host_in_headers(request_adapter: RequestA
         b'Host: header-host.com\r\n'
         b'\r\n'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request.hostname == 'header-host.com'
 
 
@@ -86,7 +86,7 @@ def test_adapt_request_from_bytes_with_host_in_target(request_adapter: RequestAd
         b'GET http://target-host.com/path HTTP/1.1\r\n'
         b'\r\n'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request.hostname == 'target-host.com'
 
 
@@ -96,13 +96,13 @@ def test_adapt_request_from_bytes_with_host_with_port(request_adapter: RequestAd
         b'Host: host-with-port.com:8080\r\n'
         b'\r\n'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(request_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(request_bytes)
     assert request.hostname == 'host-with-port.com'
 
 
 def test_adapt_request_to_bytes_with_no_body(request_adapter: RequestAdapter) -> None:
-    request: Request = Request(
-        method=RequestMethod.get,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.get,
         target='/index.html',
         http_version='HTTP/1.1',
         headers={
@@ -122,8 +122,8 @@ def test_adapt_request_to_bytes_with_no_body(request_adapter: RequestAdapter) ->
 
 
 def test_adapt_request_to_bytes_with_body(request_adapter: RequestAdapter) -> None:
-    request: Request = Request(
-        method=RequestMethod.post,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.post,
         target='/submit',
         http_version='HTTP/1.1',
         headers={
@@ -144,8 +144,8 @@ def test_adapt_request_to_bytes_with_body(request_adapter: RequestAdapter) -> No
 
 
 def test_adapt_request_to_bytes_with_empty_headers(request_adapter: RequestAdapter) -> None:
-    request: Request = Request(
-        method=RequestMethod.get,
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.get,
         target='/',
         http_version='HTTP/1.1',
         headers={},
@@ -164,6 +164,6 @@ def test_round_trip_conversion(request_adapter: RequestAdapter) -> None:
         b'\r\n'
         b'test body'
     )
-    request: Request = request_adapter.adapt_request_from_bytes(original_bytes)
+    request: HttpRequest = request_adapter.adapt_request_from_bytes(original_bytes)
     converted_bytes: bytes = request_adapter.adapt_request_to_bytes(request)
     assert converted_bytes == original_bytes
