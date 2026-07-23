@@ -20,6 +20,7 @@ class Proxy:
         writer: asyncio.StreamWriter
         reader, writer = await asyncio.open_connection(host=self.hostname, port=self.port)
         connection: Connection = Connection(
+            id='proxy',
             reader=reader,
             writer=writer,
             timeout_seconds=timeout_seconds,

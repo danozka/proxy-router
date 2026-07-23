@@ -33,6 +33,7 @@ class HttpProxyRouter:
     async def route_http_request_to_proxy(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         _logger.debug('Routing HTTP request to proxy...')
         client_connection: Connection = Connection(
+            id='client',
             reader=reader,
             writer=writer,
             timeout_seconds=self._timeout_seconds,
@@ -126,10 +127,10 @@ class HttpProxyRouter:
 
     @staticmethod
     async def _tunnel_data(source: Connection, destination: Connection) -> None:
-        _logger.debug(f'Tunneling data from {source} to {destination}...')
+        _logger.debug(f"Tunneling data from '{source.id}' to '{destination.id}'...")
         while True:
             data: bytes = await source.read()
             if not data:
                 break
             await destination.write(data)
-        _logger.debug(f'Tunneling data from {source} to {destination} finished')
+        _logger.debug(f"Data tunneling from '{source.id}' to '{destination.id}' completed")

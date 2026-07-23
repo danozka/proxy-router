@@ -7,6 +7,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 @dataclass
 class Connection:
+    id: str
     reader: asyncio.StreamReader
     writer: asyncio.StreamWriter
     timeout_seconds: float
