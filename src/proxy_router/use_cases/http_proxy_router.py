@@ -57,10 +57,17 @@ class HttpProxyRouter:
             )
             await proxy_connection.write(self._parse_http_request_to_bytes(request))
             if request.method == HttpRequestMethod.CONNECT:
-                await asyncio.gather(
-                    self._tunnel_data(source=client_connection, destination=proxy_connection),
-                    self._tunnel_data(source=proxy_connection, destination=client_connection),
-                )
+                tasks: list[asyncio.Task[None]] = [
+                    asyncio.create_task(self._tunnel_data(source=client_connection, destination=proxy_connection)),
+                    asyncio.create_task(self._tunnel_data(source=proxy_connection, destination=client_connection)),
+                ]
+                done: set[asyncio.Task[None]]
+                pending: set[asyncio.Task[None]]
+                done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                task: asyncio.Task[None]
+                for task in pending:
+                    task.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
             else:
                 await self._tunnel_data(source=proxy_connection, destination=client_connection)
             _logger.info(f"{request} routed to proxy '{proxy.id}'")
@@ -128,9 +135,11 @@ class HttpProxyRouter:
     @staticmethod
     async def _tunnel_data(source: Connection, destination: Connection) -> None:
         _logger.debug(f"Tunneling data from '{source.id}' to '{destination.id}'...")
-        while True:
-            data: bytes = await source.read()
-            if not data:
-                break
-            await destination.write(data)
-        _logger.debug(f"Data tunneling from '{source.id}' to '{destination.id}' completed")
+        try:
+            while True:
+                data = await source.read()
+                if data is None or data == b'':
+                    break
+                await destination.write(data)
+        finally:
+            _logger.debug(f"Data tunneling from '{source.id}' to '{destination.id}' completed")
