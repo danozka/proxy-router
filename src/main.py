@@ -9,7 +9,7 @@ from transport import TcpServer
 
 if __name__ == '__main__':
     settings: Settings = Settings()
-    logging.config.fileConfig(settings.logging_config_path)
+    logging.config.fileConfig(settings.logging_config_path, disable_existing_loggers=False)
     proxy_router: HttpProxyRouter = HttpProxyRouter(
         timeout_seconds=settings.proxy_server_timeout_seconds,
         buffer_size_bytes=settings.proxy_server_buffer_size_bytes,

@@ -32,6 +32,8 @@ class TcpServer:
             ) as server:
                 _logger.info(f'TPC server established on tcp://{self._host}:{self._port}')
                 await server.serve_forever()
+        except asyncio.CancelledError:
+            pass
         finally:
             _logger.info('TCP server stopped')
 
