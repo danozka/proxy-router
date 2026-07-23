@@ -29,4 +29,5 @@ class BasicRequestAuthenticator(RequestAuthenticator):
             encoded_credentials: str = base64.b64encode(f'{json_auth.username}:{json_auth.password}'.encode()).decode()
             request.headers['Proxy-Authorization'] = f'Basic {encoded_credentials}'
             _logger.debug(f'{request} authenticated')
+            return request
         raise RequestAuthenticationError
