@@ -16,12 +16,12 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 
 class HostnamePatternProxyResolver(ProxyResolver):
-    _routing_config_file_path: Path
     _proxy_config_file_path: Path
+    _routing_config_file_path: Path
 
-    def __init__(self, routing_config_file_path: Path, proxy_config_file_path: Path) -> None:
-        self._routing_config_file_path = routing_config_file_path
+    def __init__(self, proxy_config_file_path: Path, routing_config_file_path: Path) -> None:
         self._proxy_config_file_path = proxy_config_file_path
+        self._routing_config_file_path = routing_config_file_path
 
     async def resolve_proxy(self, request: HttpRequest) -> Proxy:
         _logger.debug(f'Resolving proxy for {request}...')

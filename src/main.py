@@ -14,8 +14,8 @@ if __name__ == '__main__':
         timeout_seconds=settings.proxy_server_timeout_seconds,
         buffer_size_bytes=settings.proxy_server_buffer_size_bytes,
         proxy_resolver=HostnamePatternProxyResolver(
-            routing_config_file_path=settings.routing_config_file_path,
             proxy_config_file_path=settings.proxy_config_file_path,
+            routing_config_file_path=settings.routing_config_file_path,
         ),
         request_authenticator=BasicRequestAuthenticator(settings.auth_config_file_path),
     )

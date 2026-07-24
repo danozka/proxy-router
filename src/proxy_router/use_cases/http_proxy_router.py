@@ -15,7 +15,7 @@ _logger: logging.Logger = logging.getLogger(__name__)
 class HttpProxyRouter:
     _timeout_seconds: float
     _buffer_size_bytes: int
-    _proxy_router: ProxyResolver
+    _proxy_resolver: ProxyResolver
     _request_authenticator: RequestAuthenticator
 
     def __init__(
