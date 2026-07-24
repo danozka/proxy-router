@@ -108,51 +108,51 @@ Define your credentials, proxies, and routing rules in simple JSON files:
       container_name: proxy-router
       image: danozka/proxy-router
       ports:
-        - "8888:8888"
+        - "3128:3128"
       restart: unless-stopped
       volumes:
-        - ./secrets/auth.json:/app/auth.json        # Update path with your auth config
-        - ./secrets/routing.json:/app/routing.json  # Update path with your routing config
-        - ./secrets/proxy.json:/app/proxy.json      # Update path with your proxy config
+        - ./secrets/auth.json:/app/secrets/auth.json        # Update path with your auth config
+        - ./secrets/routing.json:/app/secrets/routing.json  # Update path with your routing config
+        - ./secrets/proxy.json:/app/secrets/proxy.json      # Update path with your proxy config
   ```
 
 - **Docker CLI**
   ```bash
   docker run -d \
     --name proxy-router \
-    -p 8888:8888 \
+    -p 3128:3128 \
     --restart=unless-stopped \
-    -v ./secrets/auth.json:/app/auth.json \        # Update path with your auth config
-    -v ./secrets/routing.json:/app/routing.json \  # Update path with your routing config
-    -v ./secrets/proxy.json:/app/proxy.json \      # Update path with your proxy config
+    -v ./secrets/auth.json:/app/secrets/auth.json \        # Update path with your auth config
+    -v ./secrets/routing.json:/app/secrets/routing.json \  # Update path with your routing config
+    -v ./secrets/proxy.json:/app/secrets/proxy.json \      # Update path with your proxy config
     danozka/proxy-router
   ```
 
 ### 3. Point your tools to proxy-server
 - **git**:  
   ```bash
-  git config --global http.proxy http://localhost:8888
+  git config --global http.proxy http://localhost:3128
   ```  
 - **npm**:  
   ```bash
-  npm config set proxy http://localhost:8888
+  npm config set proxy http://localhost:3128
   ```  
 - **curl**:  
   ```bash
-  export http_proxy=http://localhost:8888
+  export http_proxy=http://localhost:3128
   ```
 
 ## Environment variables
-|           **Variable**           |    **Default**    |                    **Description**                    |
-|:--------------------------------:|:-----------------:|:-----------------------------------------------------:|
-|         `LOGGING_LEVEL`          |       INFO        |              Logging level of the proxy               |
-|     `AUTH_CONFIG_FILE_PATH`      |  /app/auth.json   |     Path to the authentication configuration file     |
-|    `ROUTING_CONFIG_FILE_PATH`    | /app/routing.json |     Path to the routing rules configuration file      |
-|     `PROXY_CONFIG_FILE_PATH`     |  /app/proxy.json  |        Path to the proxies configuration file         |
-| `PROXY_SERVER_BUFFER_SIZE_BYTES` |       4096        | Buffer size in bytes of each streaming request reader |
-|       `PROXY_SERVER_HOST`        |      0.0.0.0      |       Hostname that the proxy will be bound to        |
-|       `PROXY_SERVER_PORT`        |       8888        |          Port that the proxy will listen to           |
-|  `PROXY_SERVER_TIMEOUT_SECONDS`  |       60.0        |    Time in seconds to shutdown unused connections     |
+|           **Variable**           |      **Default**       |                    **Description**                    |
+|:--------------------------------:|:----------------------:|:-----------------------------------------------------:|
+|      `LOGGING_CONFIG_PATH`       |     ./logging.ini      |        Path to the logging configuration file         |
+|     `AUTH_CONFIG_FILE_PATH`      |  ./secrets/auth.json   |     Path to the authentication configuration file     |
+|     `PROXY_CONFIG_FILE_PATH`     |  ./secrets/proxy.json  |        Path to the proxies configuration file         |
+|    `ROUTING_CONFIG_FILE_PATH`    | ./secrets/routing.json |     Path to the routing rules configuration file      |
+| `PROXY_SERVER_BUFFER_SIZE_BYTES` |          4096          | Buffer size in bytes of each streaming request reader |
+|       `PROXY_SERVER_HOST`        |        0.0.0.0         |       Hostname that the proxy will be bound to        |
+|       `PROXY_SERVER_PORT`        |          3128          |          Port that the proxy will listen to           |
+|  `PROXY_SERVER_TIMEOUT_SECONDS`  |          60.0          |    Time in seconds to shutdown unused connections     |
 
 ## Updating credentials? Just edit one file
 **No restarts. No tool reconfigurations.**

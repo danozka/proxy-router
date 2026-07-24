@@ -1,13 +1,25 @@
-ARG PYTHON_VERSION
+ARG DOCKER_REGISTRY="docker.io"
+ARG PYTHON_VERSION=3.13
 
-FROM python:${PYTHON_VERSION}-slim AS builder
-ENV PATH="/opt/venv/bin:$PATH"
-COPY ./requirements.txt .
-RUN python3 -m venv /opt/venv && pip3 install --no-cache-dir -r ./requirements.txt
-
-FROM python:${PYTHON_VERSION}-slim AS app
+FROM ${DOCKER_REGISTRY}/astral/uv:python${PYTHON_VERSION}-trixie-slim AS builder
 WORKDIR /app
-ENV PATH="/opt/venv/bin:$PATH"
-COPY --from=builder /opt/venv /opt/venv
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV UV_COMPILE_BYTECODE=1
+ENV UV_LINK_MODE=copy
+RUN --mount=type=cache,target=/root/.cache/uv \
+  --mount=type=bind,source=uv.lock,target=uv.lock \
+  --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+  uv sync --frozen --no-dev --no-install-project
+COPY . .
+RUN --mount=type=cache,target=/root/.cache/uv \
+  uv sync --frozen --no-dev
+
+FROM ${DOCKER_REGISTRY}/python:${PYTHON_VERSION}-slim-trixie AS runtime
+WORKDIR /app
+ENV PATH="/app/.venv/bin:$PATH"
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+COPY --from=builder /app/.venv /app/.venv
 COPY ./src /app
-ENTRYPOINT ["python3", "/app/main.py"]
+ENTRYPOINT ["python", "main.py"]

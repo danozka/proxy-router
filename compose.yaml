@@ -1,25 +1,27 @@
+name: proxy-router
+networks:
+  default:
+    name: proxy-router-network
 services:
   proxy-router:
     build:
-      args:
-        - PYTHON_VERSION=3.12
       context: .
       dockerfile: ./Dockerfile
     container_name: proxy-router
     environment:
-      - LOGGING_LEVEL=INFO
-      - AUTH_CONFIG_FILE_PATH=/app/auth.json
-      - ROUTING_CONFIG_FILE_PATH=/app/routing.json
-      - PROXY_CONFIG_FILE_PATH=/app/proxy.json
+      - LOGGING_CONFIG_PATH=./logging.ini
+      - AUTH_CONFIG_FILE_PATH=./secrets/auth.json
+      - PROXY_CONFIG_FILE_PATH=./secrets/proxy.json
+      - ROUTING_CONFIG_FILE_PATH=./secrets/routing.json
       - PROXY_SERVER_BUFFER_SIZE_BYTES=4096
       - PROXY_SERVER_HOST=0.0.0.0
-      - PROXY_SERVER_PORT=8888
+      - PROXY_SERVER_PORT=3128
       - PROXY_SERVER_TIMEOUT_SECONDS=60.0
-    image: danozka/proxy-router
+    image: danozka/proxy-router:latest
     ports:
-      - "8888:8888"
+      - "3128:3128"
     restart: unless-stopped
     volumes:
-      - ./secrets/auth.json:/app/auth.json
-      - ./secrets/routing.json:/app/routing.json
-      - ./secrets/proxy.json:/app/proxy.json
+      - ./secrets/auth.json:/app/secrets/auth.json
+      - ./secrets/routing.json:/app/secrets/routing.json
+      - ./secrets/proxy.json:/app/secrets/proxy.json
