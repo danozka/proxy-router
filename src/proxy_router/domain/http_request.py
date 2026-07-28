@@ -8,6 +8,6 @@ class HttpRequest:
     method: HttpRequestMethod
     target: str
     http_version: str
-    headers: dict[str, str]
+    headers: dict[str, str] = field(repr=False)
     body: str | None = field(repr=False)
     hostname: str
