@@ -141,5 +141,7 @@ class HttpProxyRouter:
                 if data is None or data == b'':
                     break
                 await destination.write(data)
+        except ConnectionError:
+            _logger.debug(f"Connection reset while tunneling from '{source.id}' to '{destination.id}'")
         finally:
             _logger.debug(f"Data tunneling from '{source.id}' to '{destination.id}' completed")

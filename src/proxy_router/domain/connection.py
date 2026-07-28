@@ -20,7 +20,7 @@ class Connection:
                 timeout=self.timeout_seconds,
             )
         except TimeoutError:
-            _logger.error('Timeout error while reading bytes stream')
+            _logger.error(f"Timeout error while reading connection '{self.id}' bytes stream")
             return None
 
     async def write(self, data: bytes) -> None:
@@ -28,11 +28,11 @@ class Connection:
             self.writer.write(data)
             await self.writer.drain()
         except ConnectionError:
-            _logger.error('Connection error while writing bytes stream')
+            _logger.debug(f"Connection error while writing connection '{self.id}' bytes stream")
 
     async def close(self) -> None:
         try:
             self.writer.close()
             await self.writer.wait_closed()
         except ConnectionError:
-            _logger.error('Connection error while closing bytes stream')
+            _logger.debug(f"Connection error while closing connection '{self.id}' bytes stream")
