@@ -1,7 +1,7 @@
 [project]
 name = "proxy-router"
-version = "0.1.0"
-description = "Add your description here"
+version = "1.0.0"
+description = "The developer-friendly proxy solution for complex environments with multiple proxies and dynamic authentication."
 requires-python = ">=3.13"
 dependencies = [
     "pydantic>=2.13.4",

@@ -26,7 +26,7 @@ class TcpServer:
         try:
             server: asyncio.Server
             async with await asyncio.start_server(
-                client_connected_cb=self._handle_request,
+                client_connected_cb=self._client_connected_cb_wrapper,
                 host=self._host,
                 port=self._port,
             ) as server:
@@ -37,7 +37,7 @@ class TcpServer:
         finally:
             _logger.info('TCP server stopped')
 
-    async def _handle_request(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+    async def _client_connected_cb_wrapper(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         ctx: contextvars.Context = contextvars.copy_context()
         ctx.run(request_id_var.set, uuid.uuid4().hex)
         await asyncio.create_task(self._client_connected_cb(reader, writer), context=ctx)
