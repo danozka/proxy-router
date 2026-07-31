@@ -16,6 +16,8 @@ if __name__ == '__main__':
         proxy_resolver=HostnamePatternProxyResolver(
             proxy_config_file_path=settings.proxy_config_file_path,
             routing_config_file_path=settings.routing_config_file_path,
+            proxy_max_retries=settings.proxy_server_max_retries,
+            proxy_retry_base_delay_seconds=settings.proxy_server_retry_base_delay_seconds,
         ),
         request_authenticator=BasicRequestAuthenticator(settings.auth_config_file_path),
     )

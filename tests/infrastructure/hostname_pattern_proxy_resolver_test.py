@@ -35,6 +35,8 @@ def hostname_pattern_proxy_resolver(
     return HostnamePatternProxyResolver(
         proxy_config_file_path=proxy_config_file_path_mock,
         routing_config_file_path=routing_config_file_path_mock,
+        proxy_max_retries=3,
+        proxy_retry_base_delay_seconds=0.1,
     )
 
 

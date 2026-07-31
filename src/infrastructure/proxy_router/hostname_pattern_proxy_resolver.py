@@ -18,10 +18,20 @@ _logger: logging.Logger = logging.getLogger(__name__)
 class HostnamePatternProxyResolver(ProxyResolver):
     _proxy_config_file_path: Path
     _routing_config_file_path: Path
+    _proxy_max_retries: int
+    _proxy_retry_base_delay_seconds: float
 
-    def __init__(self, proxy_config_file_path: Path, routing_config_file_path: Path) -> None:
+    def __init__(
+        self,
+        proxy_config_file_path: Path,
+        routing_config_file_path: Path,
+        proxy_max_retries: int,
+        proxy_retry_base_delay_seconds: float,
+    ) -> None:
         self._proxy_config_file_path = proxy_config_file_path
         self._routing_config_file_path = routing_config_file_path
+        self._proxy_max_retries = proxy_max_retries
+        self._proxy_retry_base_delay_seconds = proxy_retry_base_delay_seconds
 
     async def resolve_proxy(self, request: HttpRequest) -> Proxy:
         _logger.debug(f'Resolving proxy for {request}...')
@@ -43,6 +53,8 @@ class HostnamePatternProxyResolver(ProxyResolver):
                         hostname=json_proxy.hostname,
                         port=json_proxy.port,
                         authentication_id=json_proxy.authentication_id,
+                        max_retries=self._proxy_max_retries,
+                        retry_base_delay_seconds=self._proxy_retry_base_delay_seconds,
                     )
                     _logger.debug(f"Proxy '{proxy.id}' resolved for {request}")
                     return proxy

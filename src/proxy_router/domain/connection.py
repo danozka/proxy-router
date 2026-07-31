@@ -20,7 +20,7 @@ class Connection:
                 timeout=self.timeout_seconds,
             )
         except TimeoutError:
-            _logger.error(f"Timeout error while reading connection '{self.id}' bytes stream")
+            _logger.debug(f"Timeout error while reading connection '{self.id}' bytes stream")
             return None
 
     async def write(self, data: bytes) -> None:

@@ -1,6 +1,6 @@
 [project]
 name = "proxy-router"
-version = "1.0.0"
+version = "1.1.0"
 description = "The developer-friendly proxy solution for complex environments with multiple proxies and dynamic authentication."
 requires-python = ">=3.13"
 dependencies = [

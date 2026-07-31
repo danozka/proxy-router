@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from proxy_router.domain.connection import Connection
-from proxy_router.domain.errors import ProxyResolutionError, RequestAuthenticationError
+from proxy_router.domain.errors import DnsResolutionError, ProxyResolutionError, RequestAuthenticationError
 from proxy_router.domain.http_request import HttpRequest
 from proxy_router.domain.http_request_method import HttpRequestMethod
 from proxy_router.domain.proxy import Proxy
@@ -174,6 +174,48 @@ async def test_route_http_request_to_proxy_connect_success(
     assert client_reader_mock.read.await_count == 3
     assert client_writer_mock.write.call_count == 2
     assert client_writer_mock.drain.await_count == 2
+    client_writer_mock.close.assert_called_once()
+    client_writer_mock.wait_closed.assert_awaited_once()
+
+
+async def test_route_http_request_to_proxy_dns_error(
+    proxy_resolver_mock: AsyncMock,
+    request_authenticator_mock: AsyncMock,
+    http_proxy_router: HttpProxyRouter,
+    proxy_mock: AsyncMock,
+) -> None:
+    request_bytes: bytes = (
+        b'POST /submit HTTP/1.1\r\n'
+        b'Host: api.test-domain.com\r\n'
+        b'Content-Type: application/json\r\n'
+        b'Content-Length: 18\r\n'
+        b'\r\n'
+        b'{"name": "test"}'
+    )
+    request: HttpRequest = HttpRequest(
+        method=HttpRequestMethod.POST,
+        target='/submit',
+        http_version='HTTP/1.1',
+        headers={
+            'Host': 'api.test-domain.com',
+            'Content-Type': 'application/json',
+            'Content-Length': '18',
+        },
+        body='{"name": "test"}',
+        hostname='api.test-domain.com',
+    )
+    client_reader_mock: AsyncMock = AsyncMock(spec=asyncio.StreamReader)
+    client_reader_mock.read.return_value = request_bytes
+    client_writer_mock: AsyncMock = AsyncMock(spec=asyncio.StreamWriter)
+    proxy_mock.connect.side_effect = DnsResolutionError
+    proxy_resolver_mock.resolve_proxy.return_value = proxy_mock
+    request_authenticator_mock.authenticate_request.return_value = request
+    await http_proxy_router.route_http_request_to_proxy(reader=client_reader_mock, writer=client_writer_mock)
+    proxy_mock.connect.assert_awaited_once_with(timeout_seconds=TIMEOUT_SECONDS, buffer_size_bytes=BUFFER_SIZE_BYTES)
+    proxy_resolver_mock.resolve_proxy.assert_awaited_once()
+    request_authenticator_mock.authenticate_request.assert_awaited_once()
+    client_writer_mock.write.assert_not_called()
+    client_writer_mock.drain.assert_not_awaited()
     client_writer_mock.close.assert_called_once()
     client_writer_mock.wait_closed.assert_awaited_once()
 

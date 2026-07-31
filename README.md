@@ -143,16 +143,18 @@ Define your credentials, proxies, and routing rules in simple JSON files:
   ```
 
 ## Environment variables
-|           **Variable**           |      **Default**       |                    **Description**                    |
-|:--------------------------------:|:----------------------:|:-----------------------------------------------------:|
-|      `LOGGING_CONFIG_PATH`       |     ./logging.ini      |        Path to the logging configuration file         |
-|     `AUTH_CONFIG_FILE_PATH`      |  ./secrets/auth.json   |     Path to the authentication configuration file     |
-|     `PROXY_CONFIG_FILE_PATH`     |  ./secrets/proxy.json  |        Path to the proxies configuration file         |
-|    `ROUTING_CONFIG_FILE_PATH`    | ./secrets/routing.json |     Path to the routing rules configuration file      |
-| `PROXY_SERVER_BUFFER_SIZE_BYTES` |          4096          | Buffer size in bytes of each streaming request reader |
-|       `PROXY_SERVER_HOST`        |        0.0.0.0         |       Hostname that the proxy will be bound to        |
-|       `PROXY_SERVER_PORT`        |          3128          |          Port that the proxy will listen to           |
-|  `PROXY_SERVER_TIMEOUT_SECONDS`  |          60.0          |    Time in seconds to shutdown unused connections     |
+|              **Variable**               |      **Default**       |                            **Description**                            |
+|:---------------------------------------:|:----------------------:|:---------------------------------------------------------------------:|
+|          `LOGGING_CONFIG_PATH`          |     ./logging.ini      |                Path to the logging configuration file                 |
+|         `AUTH_CONFIG_FILE_PATH`         |  ./secrets/auth.json   |             Path to the authentication configuration file             |
+|        `PROXY_CONFIG_FILE_PATH`         |  ./secrets/proxy.json  |                Path to the proxies configuration file                 |
+|       `ROUTING_CONFIG_FILE_PATH`        | ./secrets/routing.json |             Path to the routing rules configuration file              |
+|    `PROXY_SERVER_BUFFER_SIZE_BYTES`     |          4096          |         Buffer size in bytes of each streaming request reader         |
+|           `PROXY_SERVER_HOST`           |        0.0.0.0         |               Hostname that the proxy will be bound to                |
+|           `PROXY_SERVER_PORT`           |          3128          |                  Port that the proxy will listen to                   |
+|     `PROXY_SERVER_TIMEOUT_SECONDS`      |          60.0          |            Time in seconds to shutdown unused connections             |
+|       `PROXY_SERVER_MAX_RETRIES`        |           3            |       Max retries to establish connection with the target proxy       |
+| `PROXY_SERVER_RETRY_BASE_DELAY_SECONDS` |          0.1           | Base time in seconds for the exponential proxy connection retry logic |
 
 ## Updating credentials? Just edit one file
 **No restarts. No tool reconfigurations.**

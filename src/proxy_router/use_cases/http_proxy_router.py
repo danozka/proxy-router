@@ -2,7 +2,12 @@ import asyncio
 import logging
 
 from proxy_router.domain.connection import Connection
-from proxy_router.domain.errors import EmptyRequestError, ProxyResolutionError, RequestAuthenticationError
+from proxy_router.domain.errors import (
+    DnsResolutionError,
+    EmptyRequestError,
+    ProxyResolutionError,
+    RequestAuthenticationError,
+)
 from proxy_router.domain.http_request import HttpRequest
 from proxy_router.domain.http_request_method import HttpRequestMethod
 from proxy_router.domain.proxy import Proxy
@@ -71,6 +76,8 @@ class HttpProxyRouter:
             else:
                 await self._tunnel_data(source=proxy_connection, destination=client_connection)
             _logger.info(f"{request} routed to proxy '{proxy.id}'")
+        except DnsResolutionError:
+            _logger.error('DNS resolution failed')
         except EmptyRequestError:
             _logger.error('HTTP request without content')
         except ProxyResolutionError:

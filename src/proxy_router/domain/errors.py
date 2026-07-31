@@ -1,3 +1,6 @@
+class DnsResolutionError(Exception):
+    """Raised when the DNS resolution fails."""
+
 class EmptyRequestError(Exception):
     """Raised when an incoming request is empty."""
 
